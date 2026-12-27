@@ -41,3 +41,9 @@ test("a step change passes through all three smoothers", () => {
 	// For alpha 2/3 the final three EMA values are 28, 22 and 18.
 	assert.equal(trix([10, 10, 10, 10, 37], 2, 0).trix, 80);
 });
+
+test("one-period EMA is the identity even with fractional changes", () => {
+	const result = trix([10, 12, 11], 1, 1);
+	assert.equal(result.signal, result.trix);
+	assert.equal(result.cross, "none");
+});

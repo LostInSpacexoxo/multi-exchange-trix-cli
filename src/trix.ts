@@ -14,6 +14,7 @@ export function minimumCloses(period: number, signalPeriod: number): number {
 }
 
 function ema(values: readonly number[], period: number): number[] {
+	if (period === 1) return values.slice();
 	const alpha = 2 / (period + 1);
 	let current = values.slice(0, period).reduce((sum, x) => sum + x, 0) / period;
 	const result = [current];
