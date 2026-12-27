@@ -8,6 +8,7 @@ const start = end - 200 * hour;
 export function mockMarkets({
 	asset = "BTC",
 	coinbaseStatus = 200,
+	coinbaseLast,
 	omit = [],
 	conflict = false,
 	unconfirmed = false,
@@ -76,6 +77,7 @@ export function mockMarkets({
 			low: "3",
 			volume: "4",
 		}));
+	if (coinbaseLast !== undefined) candles[1].close = String(coinbaseLast);
 	candles.push(conflict ? { ...candles[2], close: "123" } : candles[2]);
 	nock("https://api.coinbase.com")
 		.get(`/api/v3/brokerage/market/products/${asset}-USD/candles`)

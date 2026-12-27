@@ -84,3 +84,30 @@ test("sparse Coinbase data cannot be compressed into a valid run", async () => {
 	]);
 	assert.equal(result.rows.length, 9);
 });
+
+test("no common window when the only Coinbase run requires an unfinished OKX bar", async () => {
+	mockMarkets({ omit: [54, 104, 154], unconfirmed: true });
+	const result = await compare();
+	assert.equal(result.closedAt, null);
+	assert.equal(result.bars, 0);
+	assert.deepEqual(result.rows, []);
+	assert.equal(result.errors.length, 10);
+	assert.ok(
+		result.errors.every((e) => e.message === "No shared contiguous window"),
+	);
+});
+
+test("the latest Coinbase price changes only its own signal and cross", async () => {
+	mockMarkets({ coinbaseLast: 13000 });
+	const result = await compare();
+	assert.equal(result.rows.length, 10);
+	for (const row of result.rows) {
+		if (row.venue === "coinbase") {
+			assert.equal(row.cross, "up");
+			assert.ok(row.trix > row.signal);
+		} else {
+			assert.equal(row.cross, "none");
+			assert.ok(row.trix < row.signal);
+		}
+	}
+});
